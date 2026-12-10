@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="Инженерный дашборд: просадка насыпи, объём земляных работ и логистика рейса. Автосохранение результатов в Google Таблицу.">
+  <title>ПЗ №24 — Инженерный дашборд</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080e19;
+      --panel: rgba(17, 27, 44, .88);
+      --panel-2: #111d30;
+      --panel-3: #0c1626;
+      --line: rgba(160, 183, 215, .14);
+      --line-strong: rgba(160, 183, 215, .24);
+      --text: #eef4ff;
+      --muted: #91a2bc;
+      --muted-2: #71839f;
+      --cyan: #62d7e8;
+      --blue: #79a9ff;
+      --green: #64dca5;
+      --amber: #ffca78;
+      --red: #ff8e9b;
+      --radius: 22px;
+      --shadow: 0 18px 55px rgba(0,0,0,.24);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      background:
+        radial-gradient(900px 520px at 12% -12%, rgba(52, 126, 179, .18), transparent 62%),
+        radial-gradient(780px 500px at 96% 8%, rgba(91, 103, 209, .13), transparent 60%),
+        linear-gradient(180deg, #0b1321 0%, var(--bg) 62%);
+      color: var(--text);
+      font: 15px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(18px);
+      background: rgba(8, 14, 25, .78);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-inner { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
+      color: #07121d; font-weight: 900; letter-spacing: -.06em;
+      background: linear-gradient(135deg, var(--cyan), #8aa9ff);
+      box-shadow: 0 7px 22px rgba(98, 215, 232, .2);
+    }
+    .brand-title { font-weight: 760; letter-spacing: -.02em; }
+    .brand-sub { color: var(--muted); font-size: 12px; margin-top: 1px; }
+    .top-actions { display: flex; align-items: center; gap: 10px; }
+    .status-chip, .tag {
+      display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line);
+      border-radius: 999px; padding: 8px 12px; color: var(--muted); background: rgba(17, 29, 48, .7);
+      font-size: 12px; white-space: nowrap;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 4px rgba(100,220,165,.10); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      border: 1px solid var(--line-strong); border-radius: 12px; padding: 10px 14px;
+      color: var(--text); background: rgba(25, 40, 62, .78); font-weight: 650; font-size: 13px;
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: rgba(98,215,232,.55); background: rgba(36, 57, 84, .9); }
+    .btn.primary { color: #07151f; background: linear-gradient(120deg, #67dbea, #8caeff); border: 0; }
+    .btn.primary:hover { background: linear-gradient(120deg, #84e8f2, #a4bdff); }
+    .btn.small { padding: 8px 11px; font-size: 12px; }
+    .btn:disabled { opacity: .58; cursor: wait; transform: none; }
+    main { padding: 42px 0 64px; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(280px, .85fr); gap: 22px; align-items: stretch; }
+    .hero-main, .hero-side, .panel, .module-card {
+      border: 1px solid var(--line); background: linear-gradient(145deg, rgba(20, 33, 53, .95), rgba(13, 23, 38, .92));
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .hero-main { padding: clamp(24px, 4vw, 42px); position: relative; overflow: hidden; }
+    .hero-main:after { content: ""; position: absolute; width: 310px; height: 310px; border-radius: 50%; right: -120px; top: -150px; border: 1px solid rgba(98,215,232,.13); box-shadow: 0 0 0 35px rgba(98,215,232,.025), 0 0 0 75px rgba(98,215,232,.02); pointer-events: none; }
+    .eyebrow { color: var(--cyan); text-transform: uppercase; letter-spacing: .16em; font-weight: 800; font-size: 10px; }
+    h1 { font-size: clamp(30px, 4.2vw, 49px); line-height: 1.08; letter-spacing: -.055em; margin: 14px 0 14px; max-width: 670px; }
+    .hero-copy { color: #aab9cf; max-width: 620px; margin: 0; font-size: 15px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .tag { padding: 7px 11px; background: rgba(7, 17, 30, .45); }
+    .hero-side { padding: 22px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    .side-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .side-heading h2 { font-size: 14px; margin: 0; letter-spacing: -.01em; }
+    .connected-label { color: var(--green); font-size: 11px; font-weight: 750; }
+    .sheet-card { padding: 16px; border: 1px solid rgba(100,220,165,.19); border-radius: 16px; background: linear-gradient(135deg, rgba(31,83,70,.24), rgba(12,24,39,.62)); }
+    .sheet-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; background: rgba(100,220,165,.12); color: var(--green); font-size: 19px; margin-bottom: 12px; }
+    .sheet-title { font-weight: 750; font-size: 14px; }
+    .sheet-desc { color: var(--muted); font-size: 12px; margin: 4px 0 14px; }
+    .sheet-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .script-detail { color: var(--muted-2); font-size: 11px; display: flex; align-items: center; gap: 7px; }
+    .script-detail code { color: #a9bad1; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 10px; }
+    .flowbar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 22px 0 34px; }
+    .flow-step { display: flex; align-items: center; gap: 12px; padding: 13px 15px; border: 1px solid var(--line); border-radius: 15px; background: rgba(13, 23, 38, .72); min-width: 0; }
+    .flow-num { flex: 0 0 31px; height: 31px; display: grid; place-items: center; border-radius: 10px; color: var(--cyan); background: rgba(98,215,232,.10); font-weight: 850; font-size: 12px; }
+    .flow-name { font-size: 12px; font-weight: 700; }
+    .flow-out { font-size: 11px; color: var(--muted); }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 18px; margin: 0 0 16px; }
+    .section-heading h2 { font-size: 22px; letter-spacing: -.035em; margin: 0; }
+    .section-heading p { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+    .module-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 15px; align-items: stretch; }
+    .module-card { padding: 21px; box-shadow: 0 12px 34px rgba(0,0,0,.17); display: flex; flex-direction: column; min-width: 0; }
+    .module-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .module-num { color: var(--muted-2); font: 800 11px ui-monospace, monospace; letter-spacing: .1em; }
+    .module-icon { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-size: 17px; }
+    .module-icon.cyan { color: var(--cyan); background: rgba(98,215,232,.11); }
+    .module-icon.blue { color: var(--blue); background: rgba(121,169,255,.11); }
+    .module-icon.green { color: var(--green); background: rgba(100,220,165,.11); }
+    .module-card h3 { margin: 0; font-size: 18px; letter-spacing: -.025em; }
+    .module-desc { min-height: 42px; margin: 6px 0 17px; color: var(--muted); font-size: 12px; }
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .field { min-width: 0; }
+    .field.full { grid-column: 1 / -1; }
+    label { color: #b7c5d8; display: flex; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 650; margin-bottom: 6px; }
+    label span { color: var(--muted-2); font-weight: 500; }
+    input {
+      width: 100%; color: var(--text); border: 1px solid var(--line-strong); border-radius: 11px;
+      outline: none; background: rgba(5, 13, 24, .58); padding: 11px 12px; font-size: 14px;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    input:focus { border-color: rgba(98,215,232,.7); box-shadow: 0 0 0 3px rgba(98,215,232,.09); }
+    input[readonly] { color: #b5c6db; border-style: dashed; background: rgba(98,215,232,.045); }
+    .field-hint { color: var(--muted-2); font-size: 10px; margin-top: 5px; }
+    .result-box { border: 1px solid var(--line); border-radius: 15px; background: rgba(5, 14, 25, .54); padding: 14px; margin: 17px 0 14px; }
+    .result-label { color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight: 750; }
+    .result-line { display: flex; align-items: baseline; gap: 7px; margin-top: 4px; }
+    .result-value { font-size: 29px; font-weight: 820; letter-spacing: -.055em; font-variant-numeric: tabular-nums; }
+    .result-unit { color: var(--muted); font-size: 12px; }
+    .result-note { color: var(--muted-2); font-size: 10px; margin-top: 4px; }
+    .module-actions { display: flex; gap: 8px; margin-top: auto; }
+    .module-actions .btn { flex: 1; }
+    .transfer { color: var(--muted); font-size: 10px; margin-top: 12px; display: flex; align-items: center; gap: 7px; }
+    .transfer strong { color: var(--cyan); font-weight: 700; }
+    .notice { margin-top: 12px; color: #bda77c; font-size: 10px; line-height: 1.5; border-left: 2px solid rgba(255,202,120,.55); padding-left: 9px; }
+    .integration { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .9fr); gap: 15px; margin-top: 30px; }
+    .panel { padding: 21px; box-shadow: 0 12px 34px rgba(0,0,0,.17); }
+    .panel h3 { font-size: 15px; margin: 0 0 6px; }
+    .panel-copy { color: var(--muted); font-size: 12px; margin: 0 0 15px; }
+    .save-status { display: flex; align-items: flex-start; gap: 10px; padding: 12px 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(5,14,25,.45); }
+    .status-symbol { flex: 0 0 25px; height: 25px; display: grid; place-items: center; border-radius: 8px; color: var(--green); background: rgba(100,220,165,.11); font-size: 12px; }
+    .save-status.error .status-symbol { color: var(--red); background: rgba(255,142,155,.1); }
+    .save-status.pending .status-symbol { color: var(--amber); background: rgba(255,202,120,.1); }
+    .save-status strong { font-size: 11px; display: block; }
+    .save-status p { color: var(--muted); font-size: 11px; margin: 2px 0 0; }
+    .schema { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+    .schema span { font-size: 10px; color: #9eafc7; padding: 5px 8px; border-radius: 7px; background: rgba(110,135,170,.10); border: 1px solid var(--line); }
+    .history-list { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+    .history-item { padding: 9px 11px; display: flex; justify-content: space-between; gap: 12px; border-radius: 10px; border: 1px solid var(--line); background: rgba(5,14,25,.35); font-size: 11px; }
+    .history-item span:first-child { color: #b9c9de; }
+    .history-item span:last-child { color: var(--muted); white-space: nowrap; }
+    .footer { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 18px; display: flex; justify-content: space-between; gap: 12px; color: var(--muted-2); font-size: 10px; }
+    .toast { position: fixed; right: 20px; bottom: 20px; z-index: 50; max-width: min(390px, calc(100vw - 40px)); padding: 13px 16px; border: 1px solid var(--line-strong); border-radius: 13px; background: #14243a; color: var(--text); box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .22s ease; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 980px) { .module-grid { grid-template-columns: 1fr 1fr; } .module-card:last-child { grid-column: 1 / -1; } }
+    @media (max-width: 760px) { .hero, .integration { grid-template-columns: 1fr; } .hero-side { min-height: auto; } .topbar-inner { min-height: 64px; } .status-chip { display: none; } }
+    @media (max-width: 600px) {
+      .shell { width: min(100% - 26px, 1180px); }
+      main { padding-top: 22px; }
+      .brand-sub { display: none; }
+      .top-actions .btn { padding: 9px 10px; font-size: 11px; }
+      .module-grid { grid-template-columns: 1fr; }
+      .module-card:last-child { grid-column: auto; }
+      .flowbar { grid-template-columns: 1fr; gap: 7px; margin-bottom: 27px; }
+      .section-heading { align-items: flex-start; flex-direction: column; }
+      .field-grid { gap: 10px; }
+      .footer { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#top" aria-label="На главную">
+        <div class="brand-mark">ПЗ</div>
+        <div>
+          <div class="brand-title">Инженерный дашборд</div>
+          <div class="brand-sub">Практическое занятие №24 · расчётный комплекс</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <div class="status-chip"><span class="dot"></span> Google Sheets · endpoint задан</div>
+        <a class="btn small" href="https://docs.google.com/spreadsheets/d/1VAfCNIJtrY9G6HqRP9fCff__D1r7cotv4XKjcQj821w/edit?pli=1&amp;gid=0#gid=0" target="_blank" rel="noopener">↗ Открыть таблицу</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell" id="top">
+    <section class="hero">
+      <div class="hero-main">
+        <div class="eyebrow">Engineering workspace / PZ-24</div>
+        <h1>Расчёты земляных работ —<br>в одном рабочем пространстве.</h1>
+        <p class="hero-copy">Последовательно рассчитайте высоту насыпи с учётом просадки, объём земляных работ и параметры логистики. Результаты отправляются в Google Таблицу для сохранения и отчётности.</p>
+        <div class="meta-row">
+          <span class="tag">Вариант 18</span>
+          <span class="tag">Орлова Алина · группа 1132</span>
+          <span class="tag">3 связанных модуля</span>
+        </div>
+      </div>
+      <aside class="hero-side">
+        <div class="side-heading">
+          <h2>Хранилище результатов</h2>
+          <span class="connected-label">● URL НАСТРОЕН</span>
+        </div>
+        <div class="sheet-card">
+          <div class="sheet-icon">▦</div>
+          <div class="sheet-title">Google Таблицы</div>
+          <p class="sheet-desc">Каждый расчёт можно автоматически записать в подключённую таблицу. Данные добавляются отдельной строкой.</p>
+          <div class="sheet-actions">
+            <a class="btn primary small" href="https://docs.google.com/spreadsheets/d/1VAfCNIJtrY9G6HqRP9fCff__D1r7cotv4XKjcQj821w/edit?pli=1&amp;gid=0#gid=0" target="_blank" rel="noopener">Открыть таблицу ↗</a>
+            <button class="btn small" id="testSaveBtn" type="button">Проверить связь</button>
+          </div>
+        </div>
+        <div class="script-detail"><span class="dot"></span> Apps Script endpoint: <code>…/exec</code></div>
+      </aside>
+    </section>
+
+    <section class="flowbar" aria-label="Последовательность расчётов">
+      <div class="flow-step"><span class="flow-num">01</span><div><div class="flow-name">Просадка насыпи</div><div class="flow-out">Результат: высота, м</div></div></div>
+      <div class="flow-step"><span class="flow-num">02</span><div><div class="flow-name">Объём земляных работ</div><div class="flow-out">Результат: объём, м³</div></div></div>
+      <div class="flow-step"><span class="flow-num">03</span><div><div class="flow-name">Логистика рейса</div><div class="flow-out">Результат: рейсы и время</div></div></div>
+    </section>
+
+    <section aria-labelledby="calc-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="calc-title">Расчётные модули</h2>
+          <p>Заполните исходные данные и запускайте модули по порядку.</p>
+        </div>
+        <button class="btn small" id="exportBtn" type="button">⇩ Экспорт CSV</button>
+      </div>
+
+      <div class="field full" style="margin-bottom:15px; max-width:420px;">
+        <label for="objectName">Наименование объекта <span>будет записано в таблицу</span></label>
+        <input id="objectName" type="text" value="Учебный объект · вариант 18" maxlength="100">
+      </div>
+
+      <div class="module-grid">
+        <article class="module-card" id="module1">
+          <div class="module-top"><span class="module-num">MODULE / 01</span><span class="module-icon cyan">⌁</span></div>
+          <h3>Просадка насыпи</h3>
+          <p class="module-desc">Определение расчётной высоты насыпи с учётом заданного процента просадки.</p>
+          <div class="field-grid">
+            <div class="field full">
+              <label for="projectHeight">Проектная высота <span>м</span></label>
+              <input id="projectHeight" type="number" min="0.01" max="1000" step="0.01" value="2.40">
+            </div>
+            <div class="field full">
+              <label for="settlementPercent">Просадка <span>%</span></label>
+              <input id="settlementPercent" type="number" min="0" max="99" step="0.1" value="4">
+            </div>
+          </div>
+          <div class="result-box" aria-live="polite">
+            <div class="result-label">Расчётная высота</div>
+            <div class="result-line"><span class="result-value" id="heightResult">2,50</span><span class="result-unit">м</span></div>
+            <div class="result-note" id="heightSubnote">С учётом просадки · готово к передаче</div>
+          </div>
+          <div class="module-actions">
+            <button class="btn primary" id="calcHeightBtn" type="button">Рассчитать и сохранить</button>
+          </div>
+          <div class="transfer">↳ Передача в модуль 02: <strong id="heightTransfer">2,50 м</strong></div>
+          <div class="notice">Учебная оценочная формула: H = Hпроект / (1 − p/100). Для рабочего проектирования нужна нормативная методика и параметры грунта.</div>
+        </article>
+
+        <article class="module-card" id="module2">
+          <div class="module-top"><span class="module-num">MODULE / 02</span><span class="module-icon blue">▱</span></div>
+          <h3>Объём земляных работ</h3>
+          <p class="module-desc">Расчёт геометрического объёма по длине, ширине и расчётной высоте насыпи.</p>
+          <div class="field-grid">
+            <div class="field">
+              <label for="length">Длина <span>м</span></label>
+              <input id="length" type="number" min="0.01" step="0.1" value="40">
+            </div>
+            <div class="field">
+              <label for="width">Ширина <span>м</span></label>
+              <input id="width" type="number" min="0.01" step="0.1" value="8">
+            </div>
+            <div class="field full">
+              <label for="volumeHeight">Высота из модуля 01 <span>м · передано автоматически</span></label>
+              <input id="volumeHeight" type="number" min="0.01" step="0.01" value="2.50" readonly>
+            </div>
+          </div>
+          <div class="result-box" aria-live="polite">
+            <div class="result-label">Объём земляных работ</div>
+            <div class="result-line"><span class="result-value" id="volumeResult">800,00</span><span class="result-unit">м³</span></div>
+            <div class="result-note" id="volumeSubnote">V = L × B × H</div>
+          </div>
+          <div class="module-actions">
+            <button class="btn primary" id="calcVolumeBtn" type="button">Рассчитать и сохранить</button>
+          </div>
+          <div class="transfer">↳ Передача в модуль 03: <strong id="volumeTransfer">800,00 м³</strong></div>
+          <div class="notice">Упрощённая геометрическая оценка: без откосов, поперечных профилей и коэффициентов разрыхления/уплотнения.</div>
+        </article>
+
+        <article class="module-card" id="module3">
+          <div class="module-top"><span class="module-num">MODULE / 03</span><span class="module-icon green">⇄</span></div>
+          <h3>Логистика рейса</h3>
+          <p class="module-desc">Оценка количества рейсов и общего времени работы одного самосвала.</p>
+          <div class="field-grid">
+            <div class="field full">
+              <label for="logisticsVolume">Объём из модуля 02 <span>м³ · передано автоматически</span></label>
+              <input id="logisticsVolume" type="number" min="0.01" step="0.01" value="800" readonly>
+            </div>
+            <div class="field">
+              <label for="truckCapacity">Вместимость <span>м³/рейс</span></label>
+              <input id="truckCapacity" type="number" min="0.1" step="0.1" value="12">
+            </div>
+            <div class="field">
+              <label for="distance">Путь в одну сторону <span>км</span></label>
+              <input id="distance" type="number" min="0" step="0.1" value="15">
+            </div>
+            <div class="field">
+              <label for="speed">Средняя скорость <span>км/ч</span></label>
+              <input id="speed" type="number" min="0.1" step="1" value="40">
+            </div>
+            <div class="field">
+              <label for="loadingTime">Погрузка <span>мин</span></label>
+              <input id="loadingTime" type="number" min="0" step="1" value="10">
+            </div>
+            <div class="field full">
+              <label for="unloadingTime">Разгрузка <span>мин</span></label>
+              <input id="unloadingTime" type="number" min="0" step="1" value="5">
+            </div>
+          </div>
+          <div class="result-box" aria-live="polite">
+            <div class="result-label">Количество рейсов · общее время</div>
+            <div class="result-line"><span class="result-value" id="tripsResult">67</span><span class="result-unit">рейсов</span></div>
+            <div class="result-note" id="timeResult">≈ 56 ч 57 мин · один автомобиль</div>
+          </div>
+          <div class="module-actions">
+            <button class="btn primary" id="calcLogisticsBtn" type="button">Рассчитать и сохранить</button>
+          </div>
+          <div class="transfer">↳ Учитываются поездка туда/обратно, погрузка и разгрузка.</div>
+        </article>
+      </div>
+    </section>
+
+    <section class="integration" aria-label="Интеграция и история">
+      <div class="panel">
+        <h3>Синхронизация с Google Таблицей</h3>
+        <p class="panel-copy">При нажатии «Рассчитать и сохранить» дашборд отправляет результат в Apps Script. Новая запись добавляется в конец листа «Результаты».</p>
+        <div class="save-status" id="saveStatus" role="status" aria-live="polite">
+          <div class="status-symbol" id="saveStatusIcon">✓</div>
+          <div><strong id="saveStatusTitle">Интеграция настроена</strong><p id="saveStatusText">Готово к отправке. После первой записи проверьте появление строки в таблице.</p></div>
+        </div>
+        <div class="schema"><span>Дата</span><span>Объект</span><span>Результат</span><span>Исходные данные</span></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:15px;">
+          <a class="btn small" href="https://docs.google.com/spreadsheets/d/1VAfCNIJtrY9G6HqRP9fCff__D1r7cotv4XKjcQj821w/edit?pli=1&amp;gid=0#gid=0" target="_blank" rel="noopener">Перейти к записям ↗</a>
+          <button class="btn small" id="testSaveBtn2" type="button">Отправить тестовую запись</button>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Последние действия</h3>
+        <p class="panel-copy">Локальная история отправок в этой вкладке.</p>
+        <div class="history-list" id="historyList"><div class="history-item"><span>Пока нет отправленных расчётов</span><span>—</span></div></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>ПЗ №24 · Инженерный расчётный дашборд · Вариант 18</span>
+      <span>Орлова Алина · группа 1132</span>
+    </footer>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    'use strict';
+
+    // Адрес опубликованного веб-приложения Google Apps Script.
+    const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7n0PZ-MCmbjfFg46qvNcHJfoalvcI94JLxUZl1OI4YgASqyGQzKDciugrf9fcDWJP/exec';
+
+    const history = [];
+    let lastHeight = 2.5;
+    let lastVolume = 800;
+    let toastTimer;
+
+    const $ = (id) => document.getElementById(id);
+    const number = (id) => Number($(id).value);
+    const format = (value, digits = 2) => new Intl.NumberFormat('ru-RU', {
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits
+    }).format(value);
+
+    function setSaveStatus(state, title, message) {
+      const box = $('saveStatus');
+      box.classList.remove('error', 'pending');
+      if (state === 'error') box.classList.add('error');
+      if (state === 'pending') box.classList.add('pending');
+      $('saveStatusIcon').textContent = state === 'error' ? '!' : state === 'pending' ? '…' : '✓';
+      $('saveStatusTitle').textContent = title;
+      $('saveStatusText').textContent = message;
+    }
+
+    function showToast(message) {
+      const toast = $('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove('show'), 3200);
+    }
+
+    function addHistory(name, result) {
+      history.unshift({ name, result, time: new Date() });
+      renderHistory();
+    }
+
+    function renderHistory() {
+      const list = $('historyList');
+      list.innerHTML = '';
+      if (!history.length) {
+        const empty = document.createElement('div');
+        empty.className = 'history-item';
+        empty.innerHTML = '<span>Пока нет отправленных расчётов</span><span>—</span>';
+        list.appendChild(empty);
+        return;
+      }
+      history.slice(0, 5).forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'history-item';
+        const left = document.createElement('span');
+        const right = document.createElement('span');
+        left.textContent = item.name + ' · ' + item.result;
+        right.textContent = item.time.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        row.append(left, right);
+        list.appendChild(row);
+      });
+    }
+
+    function saveToGoogleSheets(moduleName, result, input) {
+      const objectName = $('objectName').value.trim() || 'Без названия';
+      const payload = {
+        object: objectName + ' — ' + moduleName,
+        result: result,
+        input: {
+          module: moduleName,
+          student: 'Орлова Алина',
+          group: '1132',
+          variant: 18,
+          ...input
+        }
+      };
+      setSaveStatus('pending', 'Отправляем данные…', 'Формируем POST-запрос к Google Apps Script.');
+      try {
+        // Отправка через HTML-форму в скрытый iframe: не требует чтения CORS-ответа.
+        const frameName = 'gsheets_submit_frame';
+        let frame = document.getElementById(frameName);
+        if (!frame) {
+          frame = document.createElement('iframe');
+          frame.name = frameName;
+          frame.id = frameName;
+          frame.hidden = true;
+          document.body.appendChild(frame);
+        }
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = GOOGLE_SCRIPT_URL;
+        form.target = frameName;
+        form.style.display = 'none';
+        const field = document.createElement('input');
+        field.type = 'hidden';
+        field.name = 'payload';
+        field.value = JSON.stringify(payload);
+        form.appendChild(field);
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+        addHistory(moduleName, result);
+        setSaveStatus('pending', 'Запрос передан', 'Проверьте Google Таблицу: браузер не может прочитать ответ Apps Script, поэтому появление новой строки — подтверждение сохранения.');
+        showToast('Запрос отправлен. Проверьте новую строку в Google Таблице.');
+        return true;
+      } catch (error) {
+        console.error('Google Sheets save error:', error);
+        setSaveStatus('error', 'Не удалось сформировать запрос', 'Проверьте, не блокирует ли браузер отправку форм, и повторите попытку.');
+        showToast('Не удалось отправить запрос.');
+        return false;
+      }
+    }
+
+    function validatePositive(values, labels) {
+      for (const [value, label, allowZero] of values) {
+        if (!Number.isFinite(value) || (allowZero ? value < 0 : value <= 0)) {
+          showToast('Проверьте поле «' + label + '» — значение должно быть ' + (allowZero ? 'неотрицательным.' : 'больше нуля.'));
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function calculateHeight(save = false) {
+      const projectHeight = number('projectHeight');
+      const settlementPercent = number('settlementPercent');
+      if (!validatePositive([[projectHeight, 'Проектная высота', false]])) return;
+      if (!Number.isFinite(settlementPercent) || settlementPercent < 0 || settlementPercent >= 100) {
+        showToast('Процент просадки должен быть от 0 до 99,9.');
+        return;
+      }
+      const height = projectHeight / (1 - settlementPercent / 100);
+      lastHeight = height;
+      $('heightResult').textContent = format(height);
+      $('heightSubnote').textContent = 'Прибавка к проектной высоте: ' + format(height - projectHeight) + ' м';
+      $('heightTransfer').textContent = format(height) + ' м';
+      $('volumeHeight').value = height.toFixed(3);
+      $('volumeSubnote').textContent = 'V = L × B × H · высота передана из модуля 01';
+      if (save) return saveToGoogleSheets('Просадка насыпи', format(height) + ' м', {
+        projectHeightM: projectHeight,
+        settlementPercent,
+        calculatedHeightM: Number(height.toFixed(4)),
+        formula: 'H = Hпроект / (1 - p/100)'
+      });
+    }
+
+    function calculateVolume(save = false) {
+      const length = number('length');
+      const width = number('width');
+      const height = number('volumeHeight');
+      if (!validatePositive([[length, 'Длина', false], [width, 'Ширина', false], [height, 'Высота', false]])) return;
+      const volume = length * width * height;
+      lastVolume = volume;
+      $('volumeResult').textContent = format(volume);
+      $('volumeSubnote').textContent = format(length) + ' × ' + format(width) + ' × ' + format(height) + ' м';
+      $('volumeTransfer').textContent = format(volume) + ' м³';
+      $('logisticsVolume').value = volume.toFixed(3);
+      if (save) return saveToGoogleSheets('Объём земляных работ', format(volume) + ' м³', {
+        lengthM: length,
+        widthM: width,
+        heightM: height,
+        volumeM3: Number(volume.toFixed(4)),
+        formula: 'V = L × B × H'
+      });
+    }
+
+    function calculateLogistics(save = false) {
+      const volume = number('logisticsVolume');
+      const capacity = number('truckCapacity');
+      const distance = number('distance');
+      const speed = number('speed');
+      const loading = number('loadingTime');
+      const unloading = number('unloadingTime');
+      if (!validatePositive([
+        [volume, 'Объём', false], [capacity, 'Вместимость самосвала', false],
+        [distance, 'Путь в одну сторону', true], [speed, 'Средняя скорость', false],
+        [loading, 'Время погрузки', true], [unloading, 'Время разгрузки', true]
+      ])) return;
+      const trips = Math.ceil(volume / capacity);
+      const travelMinutes = (2 * distance / speed) * 60;
+      const cycleMinutes = travelMinutes + loading + unloading;
+      const totalMinutes = trips * cycleMinutes;
+      const hours = Math.floor(totalMinutes / 60);
+      const minutes = Math.round(totalMinutes - hours * 60);
+      $('tripsResult').textContent = String(trips);
+      $('timeResult').textContent = '≈ ' + hours + ' ч ' + minutes + ' мин · один автомобиль';
+      const result = trips + ' рейсов; ' + hours + ' ч ' + minutes + ' мин';
+      if (save) return saveToGoogleSheets('Логистика рейса', result, {
+        volumeM3: volume,
+        truckCapacityM3: capacity,
+        distanceOneWayKm: distance,
+        averageSpeedKmh: speed,
+        loadingMinutes: loading,
+        unloadingMinutes: unloading,
+        trips,
+        oneTripCycleMinutes: Number(cycleMinutes.toFixed(2)),
+        totalTimeMinutes: Number(totalMinutes.toFixed(2)),
+        formula: 'N = ceil(V/Q); T = N × (2D/v × 60 + tпогр + tразгр)'
+      });
+    }
+
+    function sendTestRecord() {
+      return saveToGoogleSheets('Тест связи Google Sheets', 'Тестовая запись — подключение настроено', {
+        test: true,
+        message: 'Проверка отправки данных из инженерного дашборда',
+        timestampClient: new Date().toISOString()
+      });
+    }
+
+    function exportCsv() {
+      const rows = [
+        ['Дата и время', 'Объект / модуль', 'Результат', 'Детали'],
+        ...history.map(item => [item.time.toLocaleString('ru-RU'), item.name, item.result, 'Отправлено из дашборда'])
+      ];
+      if (rows.length === 1) {
+        showToast('Сначала выполните хотя бы один расчёт с сохранением.');
+        return;
+      }
+      const csv = '\uFEFF' + rows.map(row => row.map(value => '"' + String(value).replaceAll('"', '""') + '"').join(';')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'PZ24_Orlova_1132_history.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    $('calcHeightBtn').addEventListener('click', () => calculateHeight(true));
+    $('calcVolumeBtn').addEventListener('click', () => calculateVolume(true));
+    $('calcLogisticsBtn').addEventListener('click', () => calculateLogistics(true));
+    $('testSaveBtn').addEventListener('click', sendTestRecord);
+    $('testSaveBtn2').addEventListener('click', sendTestRecord);
+    $('exportBtn').addEventListener('click', exportCsv);
+
+    // Начальные значения сразу проходят через цепочку модулей.
+    calculateHeight(false);
+    calculateVolume(false);
+    calculateLogistics(false);
+  </script>
+</body>
+</html>
