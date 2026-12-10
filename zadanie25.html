@@ -36,7 +36,7 @@
 
     <section class="form-card">
       <div class="form-head"><div><h2>Новая запись инструктажа</h2><p>Все поля обязательны согласно выбранному варианту.</p></div><div class="module-no">МОДУЛЬ 4</div></div>
-      <form id="briefingForm">
+      <form id="briefingForm" novalidate>
         <div class="grid">
           <div class="field">
             <label for="date">Дата <small>обязательно</small></label>
@@ -100,30 +100,36 @@
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       message.className = 'message';
-      if (!form.reportValidity()) return;
 
       const participantsInput = document.getElementById('participants');
-      const participants = Number(participantsInput.value);
+      const rawParticipants = participantsInput.value.trim();
+      const fields = {
+        'Дата': dateInput.value.trim(),
+        'Тема': document.getElementById('topic').value.trim(),
+        'Подразделение': document.getElementById('department').value.trim(),
+        'Участников': rawParticipants
+      };
+
+      for (const [name, value] of Object.entries(fields)) {
+        if (!value) {
+          message.textContent = 'Заполните поле «' + name + '».';
+          message.classList.add('error');
+          const field = name === 'Дата' ? dateInput :
+            name === 'Тема' ? document.getElementById('topic') :
+            name === 'Подразделение' ? document.getElementById('department') : participantsInput;
+          field.focus();
+          return;
+        }
+      }
+
+      const participants = Number(rawParticipants);
       if (!Number.isInteger(participants) || participants < 0) {
         message.textContent = 'Количество участников должно быть целым числом не меньше нуля.';
         message.classList.add('error');
         participantsInput.focus();
         return;
       }
-
-      const fields = {
-        'Дата': dateInput.value,
-        'Тема': document.getElementById('topic').value.trim(),
-        'Подразделение': document.getElementById('department').value.trim(),
-        'Участников': String(participants)
-      };
-      for (const [name, value] of Object.entries(fields)) {
-        if (!value) {
-          message.textContent = 'Заполните поле «' + name + '».';
-          message.classList.add('error');
-          return;
-        }
-      }
+      fields['Участников'] = String(participants);
 
       const payload = {
         module: 'Вариант 18. Инструктажи по безопасности',
