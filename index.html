@@ -175,6 +175,22 @@
       .field-grid { gap: 10px; }
       .footer { flex-direction: column; }
     }
+  
+    .module4-wrap { margin-top: 30px; }
+    .module4-card { border: 1px solid rgba(98,215,232,.23); border-radius: var(--radius); padding: clamp(20px,3vw,28px); background: linear-gradient(145deg, rgba(20,33,53,.97), rgba(11,22,37,.96)); box-shadow: var(--shadow); }
+    .module4-head { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; }
+    .module4-head h2 { margin:0; font-size:22px; letter-spacing:-.035em; }
+    .module4-head p { margin:5px 0 0; color:var(--muted); font-size:12px; }
+    .module4-badge { flex:0 0 auto; border:1px solid rgba(98,215,232,.25); background:rgba(98,215,232,.08); color:var(--cyan); border-radius:999px; padding:7px 11px; font-size:11px; font-weight:750; }
+    .module4-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+    .module4-grid .field { min-width:0; }
+    .module4-actions { display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-top:18px; }
+    .module4-message { color:var(--muted); font-size:12px; margin:0; min-height:20px; }
+    .module4-message.error { color:var(--red); }
+    .module4-message.ok { color:var(--green); }
+    .module4-note { margin-top:14px; padding:11px 13px; border-left:2px solid rgba(98,215,232,.55); background:rgba(98,215,232,.045); color:var(--muted); font-size:11px; border-radius:0 10px 10px 0; }
+    @media (max-width:600px) { .module4-grid { grid-template-columns:1fr; } .module4-head { flex-direction:column; } }
+
   </style>
 </head>
 <body>
@@ -362,6 +378,52 @@
         <h3>Последние действия</h3>
         <p class="panel-copy">Локальная история отправок в этой вкладке.</p>
         <div class="history-list" id="historyList"><div class="history-item"><span>Пока нет отправленных расчётов</span><span>—</span></div></div>
+      </div>
+    </section>
+
+    
+    <section class="module4-wrap" id="module4" aria-labelledby="module4-title">
+      <div class="section-heading">
+        <div>
+          <h2 id="module4-title">Модуль 4 · Инструктажи по безопасности</h2>
+          <p>Вариант 18 · регистрация проведённого инструктажа и числа участников.</p>
+        </div>
+        <span class="module4-badge">ВАРИАНТ 18</span>
+      </div>
+      <div class="module4-card">
+        <div class="module4-head">
+          <div>
+            <div class="eyebrow">Safety briefing log / module 04</div>
+            <h2 style="margin-top:7px;">Новая запись инструктажа</h2>
+            <p>Заполните все поля. Количество участников — целое число, не меньше нуля.</p>
+          </div>
+          <span class="module-icon green">✓</span>
+        </div>
+        <form id="module4Form">
+          <div class="module4-grid">
+            <div class="field">
+              <label for="m4-date">Дата инструктажа <span>обязательно</span></label>
+              <input id="m4-date" type="date" name="Дата" required>
+            </div>
+            <div class="field">
+              <label for="m4-theme">Тема <span>обязательно</span></label>
+              <input id="m4-theme" type="text" name="Тема" maxlength="160" placeholder="Например, Работа на высоте" required>
+            </div>
+            <div class="field">
+              <label for="m4-department">Подразделение <span>обязательно</span></label>
+              <input id="m4-department" type="text" name="Подразделение" maxlength="120" placeholder="Например, Строительная бригада № 1" required>
+            </div>
+            <div class="field">
+              <label for="m4-participants">Количество участников <span>целое ≥ 0</span></label>
+              <input id="m4-participants" type="number" name="Участников" min="0" step="1" value="0" required>
+            </div>
+          </div>
+          <div class="module4-actions">
+            <button class="btn primary" id="module4Submit" type="submit">Сохранить в таблицу</button>
+            <p id="module4Message" class="module4-message" role="status" aria-live="polite">Запись будет добавлена на отдельный лист «Журнал».</p>
+          </div>
+        </form>
+        <div class="module4-note">Правило проверки по заданию: поле «Участников» должно содержать целое число ≥ 0. После отправки проверьте новую строку на листе «Журнал» в вашей Google Таблице.</div>
       </div>
     </section>
 
@@ -608,6 +670,67 @@
     $('testSaveBtn').addEventListener('click', sendTestRecord);
     $('testSaveBtn2').addEventListener('click', sendTestRecord);
     $('exportBtn').addEventListener('click', exportCsv);
+
+
+    // ПЗ №25 · Вариант 18 · Модуль 4: Инструктажи по безопасности
+    (function initModule4() {
+      const form = document.getElementById('module4Form');
+      if (!form) return;
+      const message = document.getElementById('module4Message');
+      const button = document.getElementById('module4Submit');
+      const dateInput = document.getElementById('m4-date');
+      const today = new Date();
+      dateInput.value = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+      form.addEventListener('submit', async function (event) {
+        event.preventDefault();
+        message.className = 'module4-message';
+        const formData = new FormData(form);
+        const fields = {};
+        formData.forEach((value, key) => { fields[key] = String(value).trim(); });
+
+        for (const [name, value] of Object.entries(fields)) {
+          if (!value) {
+            message.textContent = 'Заполните поле: ' + name;
+            message.classList.add('error');
+            return;
+          }
+        }
+
+        const participants = Number(fields['Участников']);
+        if (!Number.isInteger(participants) || participants < 0) {
+          message.textContent = 'Количество участников должно быть целым числом не меньше нуля.';
+          message.classList.add('error');
+          document.getElementById('m4-participants').focus();
+          return;
+        }
+        fields['Участников'] = String(participants);
+
+        const dataToSend = {
+          module: 'Вариант 18. Инструктажи по безопасности',
+          fields: fields
+        };
+
+        button.disabled = true;
+        message.textContent = 'Отправка запроса…';
+        try {
+          await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(dataToSend)
+          });
+          message.textContent = 'Запрос отправлен. Проверьте лист «Журнал» в Google Таблице.';
+          message.classList.add('ok');
+        } catch (error) {
+          console.error('Module 4 send error:', error);
+          message.textContent = 'Не удалось отправить запрос: ' + error.message;
+          message.classList.add('error');
+        } finally {
+          button.disabled = false;
+        }
+      });
+    })();
 
     // Начальные значения сразу проходят через цепочку модулей.
     calculateHeight(false);
