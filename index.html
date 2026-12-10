@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Задание 24 — инженерный дашборд, вариант 18</title>
+<style>
+:root{--bg:#0b1220;--panel:#131f32;--panel2:#1a2a42;--line:#2c405d;--text:#edf3fb;--muted:#a9bad0;--accent:#f2a900;--green:#32b879;--blue:#4b9be8;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1220,#101d30);color:var(--text);font:15px/1.5 Arial,sans-serif}
+.wrap{max-width:1120px;margin:auto;padding:28px 18px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px}
+h1{font-size:clamp(23px,4vw,34px);margin:0 0 6px}.sub{color:var(--muted);margin:0}.tag{border:1px solid var(--line);border-radius:999px;padding:8px 13px;color:#ffd36c;white-space:nowrap}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tab{background:var(--panel);border:1px solid var(--line);color:var(--text);padding:11px 15px;border-radius:10px;cursor:pointer}.tab.active{background:var(--accent);border-color:var(--accent);color:#18202c;font-weight:bold}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 30px #0002}
+h2{font-size:20px;margin:0 0 15px}.field{margin:13px 0}.field label{display:block;color:var(--muted);margin-bottom:6px}.field input{width:100%;padding:12px 13px;border-radius:9px;border:1px solid var(--line);background:#0d1828;color:var(--text);font-size:16px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}button{border:0;border-radius:9px;padding:11px 15px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:#062217}.secondary{background:#263b57;color:var(--text)}.print{background:#313b4b;color:white}
+.result{background:#102d2a;border:1px solid #28644f;border-radius:13px;padding:17px;margin-top:14px}.result small{color:#a7d9c3}.value{font-size:29px;font-weight:bold;color:#6ee0ae;margin:4px 0 10px}.note{font-size:13px;color:var(--muted);margin-top:14px}.formula{font-family:Consolas,monospace;background:#0d1828;padding:12px;border-radius:9px;color:#d6e5f7;white-space:pre-wrap}
+.full{margin-top:16px}.summary{width:100%;border-collapse:collapse}.summary th,.summary td{border-bottom:1px solid var(--line);padding:10px;text-align:left}.summary th{color:#ffd36c}.hidden{display:none}.warn{border-left:3px solid var(--accent);padding:10px 12px;background:#2b2619;color:#f5ddb0;border-radius:7px;font-size:13px;margin-top:12px}.page-link{display:inline-block;margin:0 0 4px;color:#8bc9ff;text-decoration:none}.page-link:hover{text-decoration:underline}
+footer{color:var(--muted);font-size:12px;text-align:center;margin-top:24px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.tabs{display:grid;grid-template-columns:1fr}.tab{text-align:left}.wrap{padding:18px 12px 35px}}
+@media print{body{background:white;color:#111}.wrap{max-width:none;padding:0}.card{background:white;color:#111;border:1px solid #bbb;box-shadow:none}.sub,.field label,.note,footer{color:#444}.tabs,.actions,.tag{display:none!important}.layout{display:block}.card{margin-bottom:12px}.result{background:#eef8f1;color:#111}.value{color:#087a45}.formula{background:#f2f2f2;color:#111}.warn{background:#fff8e8;color:#333}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div><h1>Инженерный дашборд дорожного строительства</h1><p class="sub">Орлова Алина · группа 1132 · индивидуальный вариант №18</p></div>
+ <div class="tag">ЗАДАНИЕ №24</div>
+</header>
+<p class="sub"><a class="page-link" href="zadanie25.html">Открыть отдельную страницу задания №25 →</a></p>
+<nav class="tabs">
+ <button class="tab active" data-tab="m1">1. Просадка насыпи</button>
+ <button class="tab" data-tab="m2">2. Объём земляных работ</button>
+ <button class="tab" data-tab="m3">3. Логистика рейса</button>
+ <button class="tab" data-tab="report">Сводный отчёт</button>
+</nav>
+
+<section id="m1" class="module">
+ <div class="layout">
+  <div class="card">
+   <h2>Модуль 1. Просадка насыпи</h2>
+   <div class="field"><label for="targetHeight">Проектная высота насыпи после осадки, м</label><input id="targetHeight" type="number" min="0" step="0.01" value="2.00"></div>
+   <div class="field"><label for="settlement">Ожидаемая осадка, % от первоначальной высоты</label><input id="settlement" type="number" min="0" max="99.9" step="0.1" value="5"></div>
+   <div class="actions"><button class="primary" id="calc1">Рассчитать</button><button class="secondary" id="reset1">Сброс</button></div>
+  </div>
+  <div class="card">
+   <h2>Результат расчёта</h2><div class="result"><small>Расчётная высота насыпи до осадки</small><div class="value" id="heightOut">2,105 м</div><small>Дополнительная высота на компенсацию осадки</small><div class="value" id="allowanceOut">0,105 м</div></div>
+   <p class="note">Полученная высота автоматически передаётся в модуль 2 как высота земляного полотна.</p>
+   <div class="formula">Hрасч = Hпроект / (1 − p / 100)</div>
+   <div class="warn">Упрощённая оценочная модель для учебного дашборда. В исходных материалах точная формула варианта 18 не приведена. Для рабочего проекта необходимы инженерно-геологические данные и расчёт по применимым нормам.</div>
+  </div>
+ </div>
+</section>
+
+<section id="m2" class="module hidden">
+ <div class="layout">
+  <div class="card">
+   <h2>Модуль 2. Объём земляных работ</h2>
+   <div class="field"><label for="length">Длина участка, м</label><input id="length" type="number" min="0" step="0.1" value="100"></div>
+   <div class="field"><label for="width">Средняя ширина насыпи, м</label><input id="width" type="number" min="0" step="0.1" value="8"></div>
+   <div class="field"><label for="heightIn">Высота насыпи из модуля 1, м</label><input id="heightIn" type="number" min="0" step="0.001" value="2.105"></div>
+   <div class="actions"><button class="primary" id="calc2">Рассчитать</button><button class="secondary" id="reset2">Сброс</button></div>
+  </div>
+  <div class="card">
+   <h2>Результат расчёта</h2><div class="result"><small>Объём земляных работ</small><div class="value" id="volumeOut">1 684,00 м³</div></div>
+   <p class="note">Объём автоматически передаётся в модуль 3 для расчёта количества рейсов.</p>
+   <div class="formula">V = L × B × H</div>
+   <div class="warn">Используется упрощённая геометрическая модель прямоугольной призмы с постоянной шириной и высотой. Откосы, поперечный профиль, коэффициенты разрыхления и уплотнения не учитываются.</div>
+  </div>
+ </div>
+</section>
+
+<section id="m3" class="module hidden">
+ <div class="layout">
+  <div class="card">
+   <h2>Модуль 3. Логистика рейса</h2>
+   <div class="field"><label for="volumeIn">Объём к перевозке из модуля 2, м³</label><input id="volumeIn" type="number" min="0" step="0.01" value="1684"></div>
+   <div class="field"><label for="capacity">Вместимость самосвала, м³</label><input id="capacity" type="number" min="0.1" step="0.1" value="12"></div>
+   <div class="field"><label for="distance">Расстояние в одну сторону, км</label><input id="distance" type="number" min="0" step="0.1" value="15"></div>
+   <div class="field"><label for="speed">Средняя скорость, км/ч</label><input id="speed" type="number" min="0.1" step="0.1" value="30"></div>
+   <div class="field"><label for="loading">Погрузка и разгрузка за рейс, мин</label><input id="loading" type="number" min="0" step="1" value="20"></div>
+   <div class="actions"><button class="primary" id="calc3">Рассчитать</button><button class="secondary" id="reset3">Сброс</button></div>
+  </div>
+  <div class="card">
+   <h2>Результат расчёта</h2><div class="result"><small>Необходимое количество рейсов</small><div class="value" id="tripsOut">141 рейс</div><small>Ориентировочное время одного рейса (туда-обратно)</small><div class="value" id="timeOut">80 мин</div><small>Суммарное время одного самосвала</small><div class="value" id="totalTimeOut">188 ч</div></div>
+   <div class="formula">N = округление вверх (V / Q)
+t = (2 × D / v) × 60 + tпогр
+T = N × t</div>
+   <p class="note">Время рассчитано без учёта очередей, перерывов, дорожных ограничений и изменения скорости.</p>
+  </div>
+ </div>
+</section>
+
+<section id="report" class="module hidden">
+ <div class="card">
+  <h2>Сводный отчёт по варианту №18</h2>
+  <table class="summary"><thead><tr><th>Модуль</th><th>Параметр</th><th>Результат</th></tr></thead>
+  <tbody>
+   <tr><td>1. Просадка насыпи</td><td>Расчётная высота</td><td id="rHeight">2,105 м</td></tr>
+   <tr><td>2. Объём земляных работ</td><td>Объём</td><td id="rVolume">1 684,00 м³</td></tr>
+   <tr><td>3. Логистика рейса</td><td>Количество рейсов</td><td id="rTrips">141 рейс</td></tr>
+   <tr><td>3. Логистика рейса</td><td>Суммарное время одного самосвала</td><td id="rTime">188 ч</td></tr>
+  </tbody></table>
+  <div class="actions"><button class="primary" id="printBtn">Печать / сохранить PDF</button><button class="secondary" id="csvBtn">Экспорт CSV</button><button class="primary" id="saveBtn">Сохранить результаты в Google Таблицу</button></div>
+  <p class="note">Отчёт формируется по текущим значениям всех трёх модулей.</p>
+ </div>
+</section>
+
+<div class="card full">
+ <h2>Передача данных между модулями</h2>
+ <p class="sub">Вариант 18: Просадка насыпи → высота (м) → Объём земляных работ → объём (м³) → Логистика рейса.</p>
+ <p class="note" id="status">Расчёты выполняются в браузере. Нажмите «Сохранить результаты в Google Таблицу», чтобы добавить сводный результат на лист «Результаты».</p>
+</div>
+<footer>Практическое задание №24 · Орлова Алина · группа 1132 · вариант 18</footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=(n,d=2)=>Number(n).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+let state={height:2.105,allowance:.105,volume:1684,trips:141,tripTime:80,totalTime:188};
+function calc1(){
+ const h=+$('targetHeight').value,p=+$('settlement').value;
+ if(!(h>0)||p<0||p>=100){alert('Введите высоту больше 0 и осадку от 0 до 99,9%.');return}
+ state.height=h/(1-p/100);state.allowance=state.height-h;
+ $('heightOut').textContent=fmt(state.height,3)+' м';$('allowanceOut').textContent=fmt(state.allowance,3)+' м';
+ $('heightIn').value=state.height.toFixed(3);$('rHeight').textContent=fmt(state.height,3)+' м';$('status').textContent='Высота рассчитана и передана в модуль 2.';calc2();
+}
+function calc2(){
+ const l=+$('length').value,b=+$('width').value,h=+$('heightIn').value;
+ if(!(l>0&&b>0&&h>0)){alert('Длина, ширина и высота должны быть больше 0.');return}
+ state.volume=l*b*h;$('volumeOut').textContent=fmt(state.volume)+' м³';
+ $('volumeIn').value=state.volume.toFixed(2);$('rVolume').textContent=fmt(state.volume)+' м³';$('status').textContent='Объём рассчитан и передан в модуль 3.';calc3();
+}
+function calc3(){
+ const v=+$('volumeIn').value,q=+$('capacity').value,d=+$('distance').value,s=+$('speed').value,load=+$('loading').value;
+ if(v<0||!(q>0&&s>0)||d<0||load<0){alert('Проверьте объём, вместимость, расстояние, скорость и время погрузки.');return}
+ state.trips=Math.ceil(v/q);state.tripTime=(2*d/s)*60+load;state.totalTime=state.trips*state.tripTime/60;
+ $('tripsOut').textContent=state.trips+' рейс(ов)';$('timeOut').textContent=fmt(state.tripTime,1)+' мин';$('totalTimeOut').textContent=fmt(state.totalTime,1)+' ч';
+ $('rTrips').textContent=state.trips+' рейс(ов)';$('rTime').textContent=fmt(state.totalTime,1)+' ч';$('status').textContent='Все три модуля рассчитаны. Сводный отчёт обновлён.';
+}
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));
+ document.querySelectorAll('.module').forEach(x=>x.classList.toggle('hidden',x.id!==btn.dataset.tab));
+}));
+$('calc1').onclick=calc1;$('calc2').onclick=calc2;$('calc3').onclick=calc3;
+$('reset1').onclick=()=>{$('targetHeight').value=2;$('settlement').value=5;calc1()};
+$('reset2').onclick=()=>{$('length').value=100;$('width').value=8;calc2()};
+$('reset3').onclick=()=>{$('capacity').value=12;$('distance').value=15;$('speed').value=30;$('loading').value=20;calc3()};
+$('printBtn').onclick=()=>window.print();
+
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7n0PZ-MCmbjfFg46qvNcHJfoalvcI94JLxUZl1OI4YgASqyGQzKDciugrf9fcDWJP/exec';
+
+async function saveToGoogleSheets(){
+ const button=$('saveBtn');
+ const status=$('status');
+ button.disabled=true;
+ status.textContent='Отправляем результаты в Google Таблицу…';
+ const input={
+  variant:18,
+  projectHeightM:Number($('targetHeight').value),
+  settlementPercent:Number($('settlement').value),
+  sectionLengthM:Number($('length').value),
+  averageWidthM:Number($('width').value),
+  truckCapacityM3:Number($('capacity').value),
+  oneWayDistanceKm:Number($('distance').value),
+  averageSpeedKmh:Number($('speed').value),
+  loadingUnloadingMinutes:Number($('loading').value)
+ };
+ const result='Расчётная высота насыпи: '+fmt(state.height,3)+' м; объём земляных работ: '+fmt(state.volume)+' м³; количество рейсов: '+state.trips+'; время одного рейса: '+fmt(state.tripTime,1)+' мин; суммарное время: '+fmt(state.totalTime,1)+' ч.';
+ const payload={
+  object:'Инженерный дашборд дорожного строительства — задание №24, вариант 18',
+  result:result,
+  input:input
+ };
+ try{
+  await fetch(GOOGLE_SCRIPT_URL,{
+   method:'POST',
+   mode:'no-cors',
+   headers:{'Content-Type':'text/plain;charset=utf-8'},
+   body:JSON.stringify(payload)
+  });
+  status.textContent='Запрос отправлен. Проверьте появление новой строки на листе «Результаты» в Google Таблице.';
+ }catch(error){
+  status.textContent='Ошибка отправки: '+error.message;
+ }finally{
+  button.disabled=false;
+ }
+}
+$('saveBtn').onclick=saveToGoogleSheets;
+
+$('csvBtn').onclick=()=>{
+ const rows=[['Модуль','Показатель','Значение'],['Просадка насыпи','Расчётная высота, м',state.height],['Объём земляных работ','Объём, м3',state.volume],['Логистика рейса','Количество рейсов',state.trips],['Логистика рейса','Суммарное время, ч',state.totalTime]];
+ const csv='\uFEFF'+rows.map(r=>r.join(';')).join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='otchet_variant18.csv';a.click();URL.revokeObjectURL(a.href);
+};
+calc1();
+</script>
+</body></html>
