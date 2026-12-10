@@ -110,6 +110,25 @@ T = N × t</div>
  <p class="sub">Вариант 18: Просадка насыпи → высота (м) → Объём земляных работ → объём (м³) → Логистика рейса.</p>
  <p class="note" id="status">Расчёты выполняются в браузере. Нажмите «Сохранить результаты в Google Таблицу», чтобы добавить сводный результат на лист «Результаты».</p>
 </div>
+
+<section id="module4" class="card full">
+ <h2>Модуль 4. Инструктажи по безопасности</h2>
+ <p class="note">Задание №25 · вариант 18. Форма вынесена в отдельный HTML-файл и встроена сюда, чтобы сохранить раздельные файлы и одновременно показывать модуль внутри основного дашборда.</p>
+ <iframe id="module4Frame" title="Модуль 4 — Инструктажи по безопасности" src="zadanie25.html?embed=1" loading="lazy" style="display:block;width:100%;min-height:560px;height:560px;border:0;border-radius:12px;background:transparent"></iframe>
+</section>
+<script>
+(function(){
+ const frame=document.getElementById('module4Frame');
+ window.addEventListener('message',function(event){
+  if(event.origin!==window.location.origin || event.source!==frame.contentWindow) return;
+  const data=event.data;
+  if(!data || data.type!=='module4:resize') return;
+  const height=Number(data.height);
+  if(Number.isFinite(height) && height>=400 && height<=1800) frame.style.height=height+'px';
+ });
+})();
+</script>
+
 <footer>Практическое задание №24 · Орлова Алина · группа 1132 · вариант 18</footer>
 </div>
 <script>
