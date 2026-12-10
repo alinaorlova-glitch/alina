@@ -30,8 +30,12 @@ function doPost(e) {
 
     const spreadsheet = SpreadsheetApp.openById(SPREADSHEET_ID);
 
-    // ПЗ №25: новый модуль передаёт объект { module, fields }.
-    if (data && data.fields && typeof data.fields === 'object') {
+    // Мини-проект ПЗ №27–30: инженерный инструмент передаёт variant/toolName/inputs/results.
+    if (data && data.toolName && data.inputs && data.results) {
+      saveEngineeringRecord_(spreadsheet, data);
+    }
+    // ПЗ №25: модуль инструктажей передаёт объект { module, fields }.
+    else if (data && data.fields && typeof data.fields === 'object') {
       saveBriefingRecord_(spreadsheet, data);
     }
     // ПЗ №24: старые расчётные модули передают object/result/input.
@@ -136,4 +140,43 @@ function testSpreadsheetWrite() {
     0
   ]);
   Logger.log('Тестовая строка добавлена на лист «Журнал».');
+}
+
+/** Сохраняет расчёт мини-проекта ПЗ №27–30 на отдельный лист. */
+function saveEngineeringRecord_(spreadsheet, data) {
+  let sheet = spreadsheet.getSheetByName('Инженерный_помощник');
+  const headers = [
+    'Дата и время',
+    'Вариант',
+    'Инструмент',
+    'Входные данные (JSON)',
+    'Результаты (JSON)',
+    'Заключение',
+    'Предупреждения'
+  ];
+
+  if (!sheet) {
+    sheet = spreadsheet.insertSheet('Инженерный_помощник');
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+  } else if (sheet.getLastRow() === 0 || sheet.getLastColumn() === 0) {
+    sheet.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sheet.setFrozenRows(1);
+  } else {
+    const existing = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].filter(String);
+    const missing = headers.filter(header => existing.indexOf(header) === -1);
+    if (missing.length) {
+      sheet.getRange(1, sheet.getLastColumn() + 1, 1, missing.length).setValues([missing]);
+    }
+  }
+
+  sheet.appendRow([
+    new Date(),
+    data.variant || 18,
+    data.toolName || 'Осадка фундамента',
+    JSON.stringify(data.inputs || {}),
+    JSON.stringify(data.results || {}),
+    data.conclusion || '—',
+    data.warnings || '—'
+  ]);
 }
