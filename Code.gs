@@ -180,3 +180,104 @@ function saveEngineeringRecord_(spreadsheet, data) {
     data.warnings || '—'
   ]);
 }
+
+
+/**
+ * Подготовка копии журнала для ПЗ №26 (вариант 18).
+ * Запускать один раз из редактора Apps Script: prepareAnalysisPZ26.
+ * Исходный лист «Журнал» не изменяется.
+ * Если лист «Анализ_ПЗ26» уже существует, функция остановится,
+ * чтобы не удалить ранее подготовленный анализ.
+ */
+function prepareAnalysisPZ26() {
+  const spreadsheetId = SPREADSHEET_ID;
+  const ss = SpreadsheetApp.openById(spreadsheetId);
+  const source = ss.getSheetByName('Журнал');
+  if (!source) throw new Error('Не найден исходный лист «Журнал».');
+
+  if (ss.getSheetByName('Анализ_ПЗ26')) {
+    throw new Error('Лист «Анализ_ПЗ26» уже существует. Удалите старую копию вручную, если хотите создать её заново.');
+  }
+
+  const analysis = source.copyTo(ss);
+  analysis.setName('Анализ_ПЗ26');
+
+  const lastCol = analysis.getLastColumn();
+  if (!lastCol) throw new Error('В листе «Журнал» нет заголовков.');
+  let headers = analysis.getRange(1, 1, 1, lastCol).getDisplayValues()[0].map(v => String(v).trim());
+  const participantCol = headers.indexOf('Участников') + 1;
+  if (!participantCol) throw new Error('В листе «Журнал» не найден столбец «Участников».');
+
+  let noteCol = headers.indexOf('Примечание') + 1;
+  if (!noteCol) {
+    noteCol = headers.length + 1;
+    analysis.getRange(1, noteCol).setValue('Примечание');
+    headers.push('Примечание');
+  }
+
+  const col = name => headers.indexOf(name) + 1;
+  const get = (row, name, fallback) => {
+    const c = col(name);
+    return c ? analysis.getRange(row, c).getValue() : fallback;
+  };
+
+  const originalLastRow = analysis.getLastRow();
+  if (originalLastRow >= 2) {
+    for (let r = 2; r <= originalLastRow; r++) {
+      const existingNote = analysis.getRange(r, noteCol).getValue();
+      if (!existingNote) analysis.getRange(r, noteCol).setValue('Исходная запись из ПЗ №25');
+    }
+  }
+
+  let validCount = 0;
+  for (let r = 2; r <= analysis.getLastRow(); r++) {
+    const participant = analysis.getRange(r, participantCol).getValue();
+    const topic = String(get(r, 'Тема', '') || '').toLowerCase();
+    const department = String(get(r, 'Подразделение', '') || '').toLowerCase();
+    const module = String(get(r, 'Модуль', '') || '').toLowerCase();
+    const isTest = topic.includes('проверка записи') || topic.includes('тест') ||
+      department.includes('тестовое подразделение') || module.includes('тест подключения');
+    if (typeof participant === 'number' && participant >= 0 && !isTest) validCount++;
+  }
+
+  const trainingRows = [
+    { topic: 'Повторный инструктаж по работе с инструментом', department: 'Учебная бригада № 2', participants: 4 },
+    { topic: 'Электробезопасность', department: 'Технический участок', participants: 6 }
+  ];
+  let trainingIndex = 0;
+  while (validCount < 5 && trainingIndex < trainingRows.length) {
+    const item = trainingRows[trainingIndex++];
+    const row = new Array(headers.length).fill('');
+    const put = (name, value) => { const c = col(name); if (c) row[c - 1] = value; };
+    put('Дата и время', new Date());
+    put('Модуль', 'Вариант 18. Инструктажи по безопасности');
+    put('Дата', new Date(2026, 11, 10));
+    put('Тема', item.topic);
+    put('Подразделение', item.department);
+    put('Участников', item.participants);
+    put('Примечание', 'Дополнительная учебная строка для достижения минимума 5 записей');
+    analysis.appendRow(row);
+    validCount++;
+  }
+
+  const anomalyRow = new Array(headers.length).fill('');
+  const putAnomaly = (name, value) => { const c = col(name); if (c) anomalyRow[c - 1] = value; };
+  putAnomaly('Дата и время', new Date());
+  putAnomaly('Модуль', 'Вариант 18. Инструктажи по безопасности');
+  putAnomaly('Дата', new Date(2026, 11, 10));
+  putAnomaly('Тема', 'Проверка данных');
+  putAnomaly('Подразделение', 'Учебная запись');
+  putAnomaly('Участников', -2);
+  putAnomaly('Примечание', 'Учебная аномалия');
+  analysis.appendRow(anomalyRow);
+
+  const finalRow = analysis.getLastRow();
+  analysis.setFrozenRows(1);
+  analysis.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#17365D').setFontColor('#FFFFFF');
+  analysis.getRange(finalRow, 1, 1, headers.length).setBackground('#FEE2E2');
+  analysis.getRange(finalRow, participantCol).setFontColor('#B91C1C').setFontWeight('bold');
+  analysis.autoResizeColumns(1, headers.length);
+  SpreadsheetApp.flush();
+
+  Logger.log('Создан лист «Анализ_ПЗ26». Корректных строк: ' + validCount + '; учебная аномалия: строка ' + finalRow + ' (Участников = -2).');
+}
