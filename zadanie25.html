@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>ПЗ №25 — Модуль 4. Инструктажи по безопасности</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--card:#152238;--card2:#101b2d;--line:#2a3b54;--text:#eef4ff;--muted:#9aabc2;--cyan:#68d9e8;--blue:#8baeff;--green:#68dba6;--red:#ff929d;--amber:#ffd080}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(850px 460px at 10% -10%,#1d3c54 0,transparent 58%),radial-gradient(700px 420px at 100% 0,#222b53 0,transparent 55%),var(--bg);color:var(--text);font:15px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .wrap{width:min(920px,calc(100% - 32px));margin:0 auto;padding:36px 0 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:26px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#08121f;display:grid;place-items:center;font-weight:900}.brand b{display:block;font-size:14px}.brand small{display:block;color:var(--muted);font-size:11px}.tag{border:1px solid #36506b;border-radius:999px;padding:7px 11px;color:var(--cyan);font-size:11px;font-weight:800;white-space:nowrap}
+    .hero{padding:30px;border:1px solid var(--line);border-radius:24px;background:linear-gradient(145deg,rgba(23,39,62,.96),rgba(14,25,42,.96));box-shadow:0 20px 60px #0005}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--cyan)}h1{font-size:clamp(28px,5vw,42px);line-height:1.1;letter-spacing:-.045em;margin:12px 0}.lead{color:#b4c3d7;max-width:680px;margin:0}.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.meta span{font-size:11px;color:#b5c5da;background:#0b1728;border:1px solid var(--line);padding:6px 10px;border-radius:999px}
+    .form-card{margin-top:18px;padding:26px;border-radius:22px;border:1px solid var(--line);background:linear-gradient(145deg,var(--card),var(--card2));box-shadow:0 16px 45px #0004}.form-head{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:22px}.form-head h2{margin:0;font-size:20px;letter-spacing:-.025em}.form-head p{margin:5px 0 0;color:var(--muted);font-size:12px}.module-no{color:var(--cyan);border:1px solid #36576a;background:#132d3d;border-radius:11px;padding:8px 11px;font-size:11px;font-weight:850;white-space:nowrap}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.field{min-width:0}label{display:flex;justify-content:space-between;gap:8px;margin-bottom:7px;color:#c5d2e3;font-size:12px;font-weight:700}label small{color:var(--muted);font-weight:500}input{width:100%;padding:13px 14px;border:1px solid #3a4e69;border-radius:12px;background:#0b1728;color:var(--text);font:inherit;outline:none}input:focus{border-color:var(--cyan);box-shadow:0 0 0 3px #68d9e81c}input::placeholder{color:#6e8099}.hint{font-size:10px;color:var(--muted);margin-top:5px}.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}.button{border:0;border-radius:12px;padding:12px 18px;font:700 13px inherit;color:#07141e;background:linear-gradient(120deg,var(--cyan),var(--blue));cursor:pointer}.button:hover{filter:brightness(1.08)}.button:disabled{opacity:.55;cursor:wait}.message{margin:0;color:var(--muted);font-size:12px;min-height:20px}.message.ok{color:var(--green)}.message.error{color:var(--red)}.info{margin-top:20px;padding:13px 15px;border-left:3px solid var(--amber);background:#ffd0800c;border-radius:0 10px 10px 0;color:#c8b995;font-size:11px}.links{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.links a{color:var(--cyan);font-size:12px;text-decoration:none;border-bottom:1px solid #68d9e855}.links a:hover{color:white}.foot{margin-top:20px;text-align:center;color:#72849c;font-size:10px}
+    @media(max-width:620px){.wrap{padding-top:22px}.hero,.form-card{padding:21px}.top{align-items:flex-start}.tag{font-size:10px}.grid{grid-template-columns:1fr}.form-head{flex-direction:column}.button{width:100%}.actions{align-items:stretch}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top">
+      <div class="brand"><div class="logo">ПЗ</div><div><b>Инженерный дашборд</b><small>Практическое занятие №25</small></div></div>
+      <span class="tag">ВАРИАНТ 18</span>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">Module 04 / Safety briefing log</div>
+      <h1>Инструктажи по безопасности</h1>
+      <p class="lead">Регистрация проведённого инструктажа: дата, тема, подразделение и количество участников. После отправки запись добавляется на отдельный лист «Журнал» в вашей Google Таблице.</p>
+      <div class="meta"><span>Орлова Алина</span><span>Группа 1132</span><span>Целое количество участников ≥ 0</span></div>
+    </section>
+
+    <section class="form-card">
+      <div class="form-head"><div><h2>Новая запись инструктажа</h2><p>Все поля обязательны согласно выбранному варианту.</p></div><div class="module-no">МОДУЛЬ 4</div></div>
+      <form id="briefingForm">
+        <div class="grid">
+          <div class="field">
+            <label for="date">Дата <small>обязательно</small></label>
+            <input id="date" name="Дата" type="date" required>
+          </div>
+          <div class="field">
+            <label for="topic">Тема <small>обязательно</small></label>
+            <input id="topic" name="Тема" type="text" maxlength="160" placeholder="Например: Работа на высоте" required>
+          </div>
+          <div class="field">
+            <label for="department">Подразделение <small>обязательно</small></label>
+            <input id="department" name="Подразделение" type="text" maxlength="120" placeholder="Например: Строительная бригада № 1" required>
+          </div>
+          <div class="field">
+            <label for="participants">Участников <small>целое ≥ 0</small></label>
+            <input id="participants" name="Участников" type="number" min="0" step="1" value="0" required>
+            <div class="hint">Допускается 0, 1, 2, 3… Дробные и отрицательные значения запрещены.</div>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="button" id="submitButton" type="submit">Сохранить в Google Таблицу</button>
+          <p class="message" id="message" role="status" aria-live="polite">Запись будет сохранена на листе «Журнал».</p>
+        </div>
+      </form>
+      <div class="info">Важно: после сообщения об отправке откройте таблицу и проверьте, что на листе «Журнал» появилась новая строка. Режим no-cors не позволяет странице прочитать ответ Apps Script, поэтому фактическое сохранение проверяется в самой таблице.</div>
+      <div class="links">
+        <a href="index.html">Открыть отдельную страницу задания №24 ↗</a>
+        <a href="https://docs.google.com/spreadsheets/d/1VAfCNIJtrY9G6HqRP9fCff__D1r7cotv4XKjcQj821w/edit?pli=1&amp;gid=0#gid=0" target="_blank" rel="noopener">Открыть Google Таблицу ↗</a>
+        <a href="https://script.google.com/macros/s/AKfycbx7n0PZ-MCmbjfFg46qvNcHJfoalvcI94JLxUZl1OI4YgASqyGQzKDciugrf9fcDWJP/exec" target="_blank" rel="noopener">Проверить Apps Script ↗</a>
+      </div>
+    </section>
+    <footer class="foot">Практическое задание №25 · Вариант 18 · Орлова Алина · группа 1132</footer>
+  </main>
+
+  <script>
+    'use strict';
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbx7n0PZ-MCmbjfFg46qvNcHJfoalvcI94JLxUZl1OI4YgASqyGQzKDciugrf9fcDWJP/exec';
+    const form = document.getElementById('briefingForm');
+    const message = document.getElementById('message');
+    const button = document.getElementById('submitButton');
+    const dateInput = document.getElementById('date');
+
+    // Подставляем сегодняшнюю дату по локальному времени пользователя.
+    const now = new Date();
+    dateInput.value = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      message.className = 'message';
+      if (!form.reportValidity()) return;
+
+      const participantsInput = document.getElementById('participants');
+      const participants = Number(participantsInput.value);
+      if (!Number.isInteger(participants) || participants < 0) {
+        message.textContent = 'Количество участников должно быть целым числом не меньше нуля.';
+        message.classList.add('error');
+        participantsInput.focus();
+        return;
+      }
+
+      const fields = {
+        'Дата': dateInput.value,
+        'Тема': document.getElementById('topic').value.trim(),
+        'Подразделение': document.getElementById('department').value.trim(),
+        'Участников': String(participants)
+      };
+      for (const [name, value] of Object.entries(fields)) {
+        if (!value) {
+          message.textContent = 'Заполните поле «' + name + '».';
+          message.classList.add('error');
+          return;
+        }
+      }
+
+      const payload = {
+        module: 'Вариант 18. Инструктажи по безопасности',
+        fields
+      };
+      button.disabled = true;
+      message.textContent = 'Отправляем запись…';
+
+      try {
+        await fetch(SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        message.textContent = 'Запрос отправлен. Проверьте появление строки на листе «Журнал». ';
+        message.classList.add('ok');
+      } catch (error) {
+        console.error('Ошибка отправки:', error);
+        message.textContent = 'Не удалось отправить запрос: ' + error.message;
+        message.classList.add('error');
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
