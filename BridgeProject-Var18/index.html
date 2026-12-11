@@ -179,24 +179,24 @@
           <section class="card">
             <div class="card-head"><div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7c3-3 5 3 8 0s5 3 10 0M3 13c3-3 5 3 8 0s5 3 10 0M3 19c3-3 5 3 8 0s5 3 10 0"/></svg></div><div><h2>2. Параметры водотока</h2><p class="card-desc">Гидрологические показатели из банка вариантов преподавателя.</p></div></div>
             <div class="card-body"><div class="fields">
-              <div class="field"><label for="totalWidth">Общая ширина преграды <small>м</small></label><input id="totalWidth" data-path="passport.totalWidth_m" data-type="number" inputmode="decimal" value="55,0"></div>
-              <div class="field"><label for="channelWidth">Ширина активного русла <small>м</small></label><input id="channelWidth" data-path="passport.channelWidth_m" data-type="number" inputmode="decimal" value="29,2"></div>
-              <div class="field"><label for="averageDepth">Средняя глубина <small>м</small></label><input id="averageDepth" data-path="passport.averageDepth_m" data-type="number" inputmode="decimal" value="2,8"></div>
-              <div class="field"><label for="flowVelocity">Средняя скорость течения <small>м/с</small></label><input id="flowVelocity" data-path="passport.flowVelocity_ms" data-type="number" inputmode="decimal" value="0,65"></div>
-              <div class="field"><label for="riverSlope">Продольный уклон <small>‰</small></label><input id="riverSlope" data-path="passport.riverSlope_permille" data-type="number" inputmode="decimal" value="0,93"></div>
-              <div class="field"><label for="lowWater">Низкий уровень воды <small>м</small></label><input id="lowWater" data-path="passport.lowWaterLevel_m" data-type="number" inputmode="decimal" value="101,20"></div>
-              <div class="field"><label for="highWater">Высокий уровень воды <small>м</small></label><input id="highWater" data-path="passport.highWaterLevel_m" data-type="number" inputmode="decimal" value="102,45"></div>
+              <div class="field"><label for="totalWidth">Общая ширина преграды <small>м</small></label><input id="totalWidth" data-path="passport.totalWidth_m" data-type="number" data-decimals="1" inputmode="decimal" value="55,0"></div>
+              <div class="field"><label for="channelWidth">Ширина активного русла <small>м</small></label><input id="channelWidth" data-path="passport.channelWidth_m" data-type="number" data-decimals="1" inputmode="decimal" value="29,2"></div>
+              <div class="field"><label for="averageDepth">Средняя глубина <small>м</small></label><input id="averageDepth" data-path="passport.averageDepth_m" data-type="number" data-decimals="1" inputmode="decimal" value="2,8"></div>
+              <div class="field"><label for="flowVelocity">Средняя скорость течения <small>м/с</small></label><input id="flowVelocity" data-path="passport.flowVelocity_ms" data-type="number" data-decimals="2" inputmode="decimal" value="0,65"></div>
+              <div class="field"><label for="riverSlope">Продольный уклон <small>‰</small></label><input id="riverSlope" data-path="passport.riverSlope_permille" data-type="number" data-decimals="2" inputmode="decimal" value="0,93"></div>
+              <div class="field"><label for="lowWater">Низкий уровень воды <small>м</small></label><input id="lowWater" data-path="passport.lowWaterLevel_m" data-type="number" data-decimals="2" inputmode="decimal" value="101,20"></div>
+              <div class="field"><label for="highWater">Высокий уровень воды <small>м</small></label><input id="highWater" data-path="passport.highWaterLevel_m" data-type="number" data-decimals="2" inputmode="decimal" value="102,45"></div>
             </div></div>
           </section>
 
           <section class="card">
             <div class="card-head"><div class="card-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 19h18M5 19v-4l4-3 4 2 6-7M17 7h2v2"/><path d="M3 5h4M3 9h2"/></svg></div><div><h2>3. Берега и грунтовые сведения</h2><p class="card-desc">Предварительные данные карточки варианта, без инженерной интерпретации.</p></div></div>
             <div class="card-body"><div class="fields">
-              <div class="field"><label for="leftBank">Отметка левого берега <small>м</small></label><input id="leftBank" data-path="passport.leftBankElevation_m" data-type="number" inputmode="decimal" value="104,55"></div>
-              <div class="field"><label for="rightBank">Отметка правого берега <small>м</small></label><input id="rightBank" data-path="passport.rightBankElevation_m" data-type="number" inputmode="decimal" value="103,35"></div>
+              <div class="field"><label for="leftBank">Отметка левого берега <small>м</small></label><input id="leftBank" data-path="passport.leftBankElevation_m" data-type="number" data-decimals="2" inputmode="decimal" value="104,55"></div>
+              <div class="field"><label for="rightBank">Отметка правого берега <small>м</small></label><input id="rightBank" data-path="passport.rightBankElevation_m" data-type="number" data-decimals="2" inputmode="decimal" value="103,35"></div>
               <div class="field"><label for="soilType">Верхний слой грунта</label><select id="soilType" data-path="passport.soilType"><option value="">Выберите грунт</option><option value="песок мелкий">Песок мелкий</option><option value="супесь">Супесь</option><option value="суглинок">Суглинок</option><option value="песок средней крупности">Песок средней крупности</option><option value="галечный грунт">Галечный грунт</option><option value="глина" selected>Глина</option></select></div>
-              <div class="field"><label for="soilThickness">Мощность верхнего слоя <small>м</small></label><input id="soilThickness" data-path="passport.soilLayerThickness_m" data-type="number" inputmode="decimal" value="2,6"></div>
-              <div class="field"><label for="groundwater">Глубина подземных вод <small>м</small></label><input id="groundwater" data-path="passport.groundwaterDepth_m" data-type="number" inputmode="decimal" value="3,2"></div>
+              <div class="field"><label for="soilThickness">Мощность верхнего слоя <small>м</small></label><input id="soilThickness" data-path="passport.soilLayerThickness_m" data-type="number" data-decimals="1" inputmode="decimal" value="2,6"></div>
+              <div class="field"><label for="groundwater">Глубина подземных вод <small>м</small></label><input id="groundwater" data-path="passport.groundwaterDepth_m" data-type="number" data-decimals="1" inputmode="decimal" value="3,2"></div>
               <div class="field full"><label for="notes">Примечание</label><textarea id="notes" data-path="passport.notes" maxlength="1000">Исходные значения перенесены из банка индивидуальных вариантов преподавателя. Все данные синтетические и предназначены только для обучения.</textarea><div class="field-hint">Не добавляйте реальные адреса, координаты, сведения об инфраструктуре или данные обследований.</div></div>
             </div></div>
           </section>
@@ -418,7 +418,7 @@
     for (const input of fieldInputs) {
       const value = getByPath(project, input.dataset.path);
       if (value === null || value === undefined) input.value = '';
-      else if (input.dataset.type === 'number') input.value = String(value).replace('.', ',');
+      else if (input.dataset.type === 'number') { const digits = Number(input.dataset.decimals); input.value = Number.isInteger(digits) ? Number(value).toFixed(digits).replace('.', ',') : String(value).replace('.', ','); }
       else input.value = String(value);
     }
   }
