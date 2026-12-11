@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "project": {
+    "variant": 18,
+    "title": "Мостовой переход — Вариант 18",
+    "createdAt": "2026-12-11T00:00:00.000Z",
+    "updatedAt": "2026-12-11T00:00:00.000Z"
+  },
+  "passport": {
+    "watercourse": "Водоток-18",
+    "siteName": "Учебный створ 18",
+    "obstacleType": "",
+    "totalWidth_m": 55,
+    "channelWidth_m": 29.2,
+    "averageDepth_m": 2.8,
+    "flowVelocity_ms": 0.65,
+    "riverSlope_permille": 0.93,
+    "lowWaterLevel_m": 101.2,
+    "highWaterLevel_m": 102.45,
+    "leftBankElevation_m": 104.55,
+    "rightBankElevation_m": 103.35,
+    "soilType": "глина",
+    "soilLayerThickness_m": 2.6,
+    "groundwaterDepth_m": 3.2,
+    "notes": "Исходные значения перенесены из банка индивидуальных вариантов преподавателя. Все данные синтетические и предназначены только для обучения."
+  },
+  "hydrology": {},
+  "geology": {},
+  "alternatives": [],
+  "calculations": {},
+  "economics": {},
+  "analysis": {},
+  "report": {}
+}
