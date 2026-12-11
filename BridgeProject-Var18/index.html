@@ -386,6 +386,8 @@
     }
     if (!Number.isInteger(Number(p.variant)) || Number(p.variant) < 1 || Number(p.variant) > 30) {
       errors.push('Номер варианта: укажите целое число от 1 до 30.');
+    } else if (Number(p.variant) !== 18) {
+      errors.push('Для этого паспорта используются исходные данные назначенного варианта 18.');
     }
     const specs = [
       ['Общая ширина водной преграды', d.totalWidth_m, 'positive'],
@@ -406,8 +408,8 @@
       if (rule === 'positive' && value <= 0) errors.push(`${label}: значение должно быть больше нуля.`);
       if (rule === 'nonnegative' && value < 0) errors.push(`${label}: значение не может быть отрицательным.`);
     }
-    if (Number.isFinite(d.totalWidth_m) && Number.isFinite(d.channelWidth_m) && d.channelWidth_m > d.totalWidth_m) {
-      errors.push('Ширина активного русла не может превышать общую ширину водной преграды.');
+    if (Number.isFinite(d.totalWidth_m) && Number.isFinite(d.channelWidth_m) && d.channelWidth_m >= d.totalWidth_m) {
+      errors.push('Ширина активного русла должна быть меньше общей ширины водной преграды.');
     }
     if (Number.isFinite(d.lowWaterLevel_m) && Number.isFinite(d.highWaterLevel_m) && d.highWaterLevel_m <= d.lowWaterLevel_m) {
       errors.push('Высокий уровень воды должен быть выше низкого уровня воды.');
@@ -464,7 +466,7 @@
       if (!isNum && ['project.title','passport.watercourse','passport.siteName','passport.soilType'].includes(path) && !String(value ?? '').trim()) badPaths.add(path);
     }
     for (const input of fieldInputs) if (badPaths.has(input.dataset.path)) input.classList.add('invalid');
-    if (Number.isFinite(model.passport.channelWidth_m) && Number.isFinite(model.passport.totalWidth_m) && model.passport.channelWidth_m > model.passport.totalWidth_m) {
+    if (Number.isFinite(model.passport.channelWidth_m) && Number.isFinite(model.passport.totalWidth_m) && model.passport.channelWidth_m >= model.passport.totalWidth_m) {
       $('#channelWidth').classList.add('invalid'); $('#totalWidth').classList.add('invalid');
     }
     if (Number.isFinite(model.passport.lowWaterLevel_m) && Number.isFinite(model.passport.highWaterLevel_m) && model.passport.highWaterLevel_m <= model.passport.lowWaterLevel_m) {
